@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Conversation Statistics",
+    "description": "Token usage, estimated costs, budgets, and CPU activity from your actual conversations."
+  }
+}
