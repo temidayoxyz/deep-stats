@@ -1,6 +1,6 @@
 {
   "name": "dsh-deep-stats",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Deep Stats — conversation token usage, estimated costs, budgets, and CPU activity for DeepSeek Harness",
   "license": "MIT",
   "engines": {
