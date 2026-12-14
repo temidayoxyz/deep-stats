@@ -194,7 +194,7 @@ export function StatsSection({ t, sessions }: StatsSectionProps) {
                   <div
                     className='dss-cpu-bar'
                     key={sample.time}
-                    style={{ height: `${height}px`, background: sample.percent > 80 ? '#ff4d4f' : '#52c41a' }}
+                    style={{ height: `${height}px`, background: sample.percent > 80 ? 'var(--dsw-alias-state-error-primary)' : 'var(--dsw-alias-state-success-primary)' }}
                     title={`${sample.percent}%`}
                   />
                 )
