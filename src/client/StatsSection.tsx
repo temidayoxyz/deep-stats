@@ -1,16 +1,10 @@
 import { useEffect, useState } from 'react'
+import { bucketsOf, costOf, formatTokens, money, MONTHLY_BUDGET_USD, sessionTimeOf, totalTokens, type TokenBuckets } from './stats.ts'
 import type {
   ClientContextLike,
   LocaleSeat,
   SessionListState,
 } from './harness-types.ts'
-
-/** DeepSeek standard token rates per 1M tokens (estimate). */
-const INPUT_RATE = 0.14
-const CACHE_READ_RATE = 0.014
-const CACHE_WRITE_RATE = 0.14
-const OUTPUT_RATE = 0.28
-const MONTHLY_BUDGET = 10
 
 export interface CpuSample {
   time: number
@@ -23,13 +17,6 @@ export interface CpuResponse {
   cores: number
 }
 
-export interface TokenBuckets {
-  uncachedInputTokens: number
-  outputTokens: number
-  cacheReadTokens: number
-  cacheWriteTokens: number
-}
-
 export interface ConversationStat {
   id: string
   title: string
@@ -39,58 +26,14 @@ export interface ConversationStat {
   cost: number
 }
 
-interface StatsSectionProps {
-  t: LocaleSeat['t']
-  sessions: ClientContextLike['sessions']
-  fetchCpu: () => Promise<CpuResponse>
-}
-
-function emptyBuckets(): TokenBuckets {
-  return { uncachedInputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 }
-}
-
-function bucketsOf(projection: any): TokenBuckets {
-  const value = projection?.values?.tokenUsage
-  if (!value) return emptyBuckets()
-  return {
-    uncachedInputTokens: Number(value.uncachedInputTokens ?? 0),
-    outputTokens: Number(value.outputTokens ?? 0),
-    cacheReadTokens: Number(value.cacheReadTokens ?? 0),
-    cacheWriteTokens: Number(value.cacheWriteTokens ?? 0),
-  }
-}
-
-function totalTokens(b: TokenBuckets): number {
-  return b.uncachedInputTokens + b.outputTokens + b.cacheReadTokens + b.cacheWriteTokens
-}
-
-function costOf(b: TokenBuckets): number {
-  return (
-    b.uncachedInputTokens / 1_000_000 * INPUT_RATE +
-    b.cacheReadTokens / 1_000_000 * CACHE_READ_RATE +
-    b.cacheWriteTokens / 1_000_000 * CACHE_WRITE_RATE +
-    b.outputTokens / 1_000_000 * OUTPUT_RATE
-  )
-}
-
 function sessionTitle(summary: any, id: string): string {
   return String(summary?.title ?? summary?.name ?? id.slice(0, 8))
 }
 
-function sessionTime(summary: any): number {
-  const raw = summary?.updatedAt ?? summary?.createdAt ?? summary?.lastUpdatedAt ?? summary?.time
-  const parsed = raw ? Date.parse(raw) : NaN
-  return Number.isFinite(parsed) ? parsed : Date.now()
-}
-
-function money(value: number): string {
-  return `$${value.toFixed(4)}`
-}
-
-function formatTokens(value: number): string {
-  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(2)}M`
-  if (value >= 1_000) return `${(value / 1_000).toFixed(1)}K`
-  return String(Math.round(value))
+interface StatsSectionProps {
+  t: LocaleSeat['t']
+  sessions: ClientContextLike['sessions']
+  fetchCpu: () => Promise<CpuResponse>
 }
 
 export function StatsSection({ t, sessions }: StatsSectionProps) {
@@ -138,7 +81,7 @@ export function StatsSection({ t, sessions }: StatsSectionProps) {
     return {
       id,
       title: sessionTitle(summary, id),
-      time: sessionTime(summary),
+      time: sessionTimeOf(summary),
       buckets,
       tokens: totalTokens(buckets),
       cost: costOf(buckets),
@@ -148,7 +91,7 @@ export function StatsSection({ t, sessions }: StatsSectionProps) {
   const totalConversationCount = conversations.length
   const totalTokenCount = conversations.reduce((sum, item) => sum + item.tokens, 0)
   const totalCost = conversations.reduce((sum, item) => sum + item.cost, 0)
-  const budgetPercent = Math.min(100, (totalCost / MONTHLY_BUDGET) * 100)
+  const budgetPercent = Math.min(100, (totalCost / MONTHLY_BUDGET_USD) * 100)
 
   const timeline = [...conversations].sort((a, b) => a.time - b.time).slice(-40)
   const maxTimelineTokens = Math.max(1, ...timeline.map((item) => item.tokens))
@@ -184,7 +127,7 @@ export function StatsSection({ t, sessions }: StatsSectionProps) {
         <div className='dss-card'>
           <div className='label'>{t('card.budget')}</div>
           <div className='value'>{budgetPercent.toFixed(1)}%</div>
-          <div className='sub'>{money(totalCost)} / {money(MONTHLY_BUDGET)}</div>
+          <div className='sub'>{money(totalCost)} / {money(MONTHLY_BUDGET_USD)}</div>
         </div>
       </div>
 
@@ -264,7 +207,7 @@ export function StatsSection({ t, sessions }: StatsSectionProps) {
       </div>
 
       <p className='dss-note'>{t('note.rates')}</p>
-      <p className='dss-note'>{t('note.budget', { amount: money(MONTHLY_BUDGET) })}</p>
+      <p className='dss-note'>{t('note.budget', { amount: money(MONTHLY_BUDGET_USD) })}</p>
     </div>
   )
 }
