@@ -26,24 +26,6 @@ export const inject = ['webServer']
 export function apply(ctx: any): void {
   ctx.inject(['webServer'], (scope: any) => {
     const samples: CpuSample[] = []
-    let previousCpu = process.cpuUsage()
-    let previousTime = Date.now()
-    const timer = setInterval(() => {
-      const now = Date.now()
-      const usage = process.cpuUsage(previousCpu)
-      const elapsedMs = now - previousTime
-      const percent = elapsedMs > 0
-        ? ((usage.user + usage.system) / 1000) / elapsedMs * 100
-        : 0
-      previousCpu = process.cpuUsage()
-      previousTime = now
-      samples.push({
-        time: now,
-        percent: Math.min(100, Math.max(0, Number(percent.toFixed(1)))),
-        load: Number(os.loadavg()[0].toFixed(2)),
-      })
-      if (samples.length > 240) samples.splice(0, samples.length - 240)
-    }, 1000)
 
     const sendJson = (res: ServerResponseLike, status: number, value: unknown): void => {
       const body = JSON.stringify(value)
@@ -64,9 +46,32 @@ export function apply(ctx: any): void {
     }
 
     scope.effect(() => {
+      // The sampler lives inside the effect that owns its cleanup: starting
+      // it before registration would leak the timer (and hold the event
+      // loop open) if registering the route ever threw.
+      let previousCpu = process.cpuUsage()
+      let previousTime = Date.now()
+      const timer = setInterval(() => {
+        const now = Date.now()
+        const usage = process.cpuUsage(previousCpu)
+        const elapsedMs = now - previousTime
+        const percent = elapsedMs > 0
+          ? ((usage.user + usage.system) / 1000) / elapsedMs * 100
+          : 0
+        previousCpu = process.cpuUsage()
+        previousTime = now
+        samples.push({
+          time: now,
+          percent: Math.min(100, Math.max(0, Number(percent.toFixed(1)))),
+          load: Number(os.loadavg()[0].toFixed(2)),
+        })
+        if (samples.length > 240) samples.splice(0, samples.length - 240)
+      }, 1000)
+      timer.unref?.()
       const disposer = scope.webServer.register({
         kind: 'prefix',
         path: '/dsh-deep-stats',
+        auth: 'required',
         handler: (req: any, res: any) => { void handler(req, res) },
       })
       return () => {
@@ -91,5 +96,5 @@ interface ServerResponseLike {
 
 /** Minimal Harness web server shape. */
 interface WebServerLike {
-  register(route: { kind: string; path: string; handler: (req: unknown, res: unknown) => void }): () => void
+  register(route: { kind: string; path: string; auth?: string; handler: (req: unknown, res: unknown) => void }): () => void
 }

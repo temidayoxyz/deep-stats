@@ -68,6 +68,14 @@ describe('monthlyCost', () => {
   })
 })
 
+describe('host route', () => {
+  test('registers the CPU route behind authentication', async () => {
+    const { readFileSync } = await import('node:fs')
+    const source = readFileSync(new URL('../src/index.ts', import.meta.url), 'utf8')
+    assert.match(source, /auth:\s*'required'/)
+  })
+})
+
 describe('formatting', () => {
   test('formatTokens scales K and M', () => {
     assert.equal(formatTokens(950), '950')
