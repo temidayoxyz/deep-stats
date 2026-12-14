@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { bucketsOf, costOf, formatTokens, money, MONTHLY_BUDGET_USD, monthlyCost, sessionTimeOf, totalTokens, type TokenBuckets } from './stats.ts'
 import type {
   ClientContextLike,
@@ -36,7 +36,7 @@ interface StatsSectionProps {
   fetchCpu: () => Promise<CpuResponse>
 }
 
-export function StatsSection({ t, sessions }: StatsSectionProps) {
+export function StatsSection({ t, sessions, fetchCpu }: StatsSectionProps) {
   const [listState, setListState] = useState<SessionListState>(() => sessions.list.getSnapshot() as any)
   const [cpu, setCpu] = useState<CpuResponse | null>(null)
 
@@ -48,22 +48,26 @@ export function StatsSection({ t, sessions }: StatsSectionProps) {
     return unsubscribe
   }, [sessions])
 
+  // Request each missing projection once: listState gets a fresh identity on
+  // every snapshot, and re-asking on each change would hammer the host for
+  // sessions whose projections never become ready.
+  const attemptedProjections = useRef<Set<string>>(new Set())
   useEffect(() => {
     const ids = listState.ids as readonly string[]
     ids.forEach((id) => {
       const snapshot = listState.projectionsBySession?.[id]
-      if (!snapshot || snapshot.state !== 'ready') {
-        sessions.refreshProjections(id).catch(() => undefined)
+      if ((!snapshot || snapshot.state !== 'ready') && !attemptedProjections.current.has(id)) {
+        attemptedProjections.current.add(id)
+        sessions.refreshProjections(id).catch(() => { attemptedProjections.current.delete(id) })
       }
     })
-  }, [listState, sessions])
+  }, [listState.ids, listState.projectionsBySession, sessions])
 
   useEffect(() => {
     let active = true
     const load = () => {
-      fetch('/dsh-deep-stats/cpu', { credentials: 'same-origin' })
-        .then((response) => response.json())
-        .then((data) => { if (active) setCpu(data as CpuResponse) })
+      fetchCpu()
+        .then((data) => { if (active) setCpu(data) })
         .catch(() => undefined)
     }
     load()
@@ -72,7 +76,7 @@ export function StatsSection({ t, sessions }: StatsSectionProps) {
       active = false
       clearInterval(timer)
     }
-  }, [])
+  }, [fetchCpu])
 
   const conversations: ConversationStat[] = (listState.ids as readonly string[]).map((id) => {
     const summary = listState.byId?.[id]
