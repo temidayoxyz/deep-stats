@@ -68,6 +68,17 @@ describe('monthlyCost', () => {
   })
 })
 
+describe('locales', () => {
+  test('en and zh are key-identical with non-empty copy', async () => {
+    const { en, zh } = await import('../src/client/locales.ts')
+    assert.deepEqual(Object.keys(en).sort(), Object.keys(zh).sort())
+    for (const value of [...Object.values(en), ...Object.values(zh)]) {
+      assert.equal(typeof value, 'string')
+      assert.ok(value.length > 0)
+    }
+  })
+})
+
 describe('host route', () => {
   test('registers the CPU route behind authentication', async () => {
     const { readFileSync } = await import('node:fs')

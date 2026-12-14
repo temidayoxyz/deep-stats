@@ -1,6 +1,6 @@
 import type { ClientContextLike } from './harness-types.ts'
 import { StatsSection } from './StatsSection.tsx'
-import { en, NS } from './locales.ts'
+import { en, NS, zh } from './locales.ts'
 import { SECTION_STYLES } from './styles.ts'
 
 export const SECTION_ID = 'deep-stats'
@@ -8,7 +8,7 @@ export const SECTION_ID = 'deep-stats'
 export const inject = ['sessions', 'slots', 'locale']
 
 export function apply(ctx: any): void {
-  ctx.effect(() => ctx.locale.register(NS, { en }), 'deep-stats: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { en, zh }), 'deep-stats: dictionaries')
 
   ctx.effect(() => {
     const tag = document.createElement('style')

@@ -121,7 +121,7 @@ export function StatsSection({ t, sessions }: StatsSectionProps) {
         <div className='dss-card'>
           <div className='label'>{t('card.tokens')}</div>
           <div className='value'>{formatTokens(totalTokenCount)}</div>
-          <div className='sub'>{totalTokenCount.toLocaleString()} tokens</div>
+          <div className='sub'>{t('card.tokens.sub', { count: totalTokenCount.toLocaleString() })}</div>
         </div>
         <div className='dss-card'>
           <div className='label'>{t('card.cost')}</div>
@@ -146,7 +146,7 @@ export function StatsSection({ t, sessions }: StatsSectionProps) {
               const label = `${date.getMonth() + 1}/${date.getDate()}`
               return (
                 <div className='dss-bar-wrap' key={item.id}>
-                  <div className='dss-bar' style={{ height: `${height}px` }} title={`${item.title}: ${item.tokens} tokens`} />
+                  <div className='dss-bar' style={{ height: `${height}px` }} title={t('timeline.tip', { title: item.title, tokens: item.tokens })} />
                   <div className='dss-bar-label'>{label}</div>
                 </div>
               )
