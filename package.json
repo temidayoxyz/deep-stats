@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "description": "Deep Stats — conversation token usage, estimated costs, budgets, and CPU activity for DeepSeek Harness",
   "license": "MIT",
+  "engines": {
+    "dsh": "^0.3.0-rc.2"
+  },
   "type": "module",
   "main": "lib/index.js",
   "exports": {
