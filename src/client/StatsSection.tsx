@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { bucketsOf, costOf, formatTokens, money, MONTHLY_BUDGET_USD, sessionTimeOf, totalTokens, type TokenBuckets } from './stats.ts'
+import { bucketsOf, costOf, formatTokens, money, MONTHLY_BUDGET_USD, monthlyCost, sessionTimeOf, totalTokens, type TokenBuckets } from './stats.ts'
 import type {
   ClientContextLike,
   LocaleSeat,
@@ -91,7 +91,10 @@ export function StatsSection({ t, sessions }: StatsSectionProps) {
   const totalConversationCount = conversations.length
   const totalTokenCount = conversations.reduce((sum, item) => sum + item.tokens, 0)
   const totalCost = conversations.reduce((sum, item) => sum + item.cost, 0)
-  const budgetPercent = Math.min(100, (totalCost / MONTHLY_BUDGET_USD) * 100)
+  // Monthly budget, monthly cost: lifetime spend must never be divided by a
+  // monthly target (it passes 100% forever after the first month).
+  const monthlyTotalCost = monthlyCost(conversations)
+  const budgetPercent = Math.min(100, (monthlyTotalCost / MONTHLY_BUDGET_USD) * 100)
 
   const timeline = [...conversations].sort((a, b) => a.time - b.time).slice(-40)
   const maxTimelineTokens = Math.max(1, ...timeline.map((item) => item.tokens))
@@ -127,7 +130,7 @@ export function StatsSection({ t, sessions }: StatsSectionProps) {
         <div className='dss-card'>
           <div className='label'>{t('card.budget')}</div>
           <div className='value'>{budgetPercent.toFixed(1)}%</div>
-          <div className='sub'>{money(totalCost)} / {money(MONTHLY_BUDGET_USD)}</div>
+          <div className='sub'>{money(monthlyTotalCost)} / {money(MONTHLY_BUDGET_USD)}</div>
         </div>
       </div>
 
