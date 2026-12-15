@@ -1,6 +1,6 @@
 # dsh-deep-stats
 
-Conversation Statistics for DeepSeek Harness: a Settings page (**Settings →
+Deep Statistics for DeepSeek Harness: a Settings page (**Settings →
 Statistics**) that turns your actual conversation data into usage numbers —
 totals and per-conversation token usage, estimated costs against a monthly
 budget, a token-usage timeline, and host CPU activity.
@@ -21,7 +21,7 @@ budget, a token-usage timeline, and host CPU activity.
 
 In the Harness web UI, open **Plugins → Add plugin** and install this
 repository (or a local clone of it), then (re)start the web UI and open
-**Settings → Statistics**.
+**Settings → Deep Statistics**.
 
 ## How the numbers are derived
 

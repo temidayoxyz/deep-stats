@@ -1,8 +1,8 @@
 export const NS = 'deepStats'
 
 export const en = {
-  nav: 'Statistics',
-  title: 'Conversation Statistics',
+  nav: 'Deep Statistics',
+  title: 'Deep Statistics',
   intro: 'Lifetime token usage, estimated costs, and CPU activity from your actual conversation data.',
   'card.conversations': 'Conversations',
   'card.tokens': 'Total tokens',
@@ -27,8 +27,8 @@ export const en = {
 } as const
 
 export const zh: Record<DeepStatsKey, string> = {
-  nav: '统计',
-  title: '会话统计',
+  nav: '深度统计',
+  title: '深度统计',
   intro: '来自实际会话数据的总 Token 用量、预估成本与 CPU 活动。',
   'card.conversations': '会话数',
   'card.tokens': '总 Token',
